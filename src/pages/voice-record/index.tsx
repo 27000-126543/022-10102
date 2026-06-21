@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { View, Text, Image, Button } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
 import classnames from 'classnames'
-import { mockCustomers } from '@/data/customers'
+import { useAppStore } from '@/store/AppContext'
 import styles from './index.module.scss'
 
 const WAVE_BARS = Array.from({ length: 20 })
@@ -10,11 +10,20 @@ const WAVE_BARS = Array.from({ length: 20 })
 const VoiceRecordPage: React.FC = () => {
   const router = useRouter()
   const customerId = router.params.customerId || '1'
-  const customer = mockCustomers.find(c => c.id === customerId) || mockCustomers[0]
+  const { customers, addFollowUpRecord, addTodo } = useAppStore()
+  const customer = customers.find(c => c.id === customerId) || customers[0]
 
   const [isRecording, setIsRecording] = useState(false)
   const [duration, setDuration] = useState(0)
   const [hasSummary, setHasSummary] = useState(false)
+
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current)
+    }
+  }, [])
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60).toString().padStart(2, '0')
@@ -25,6 +34,10 @@ const VoiceRecordPage: React.FC = () => {
   const handleRecord = () => {
     if (isRecording) {
       setIsRecording(false)
+      if (timerRef.current) {
+        clearInterval(timerRef.current)
+        timerRef.current = null
+      }
       Taro.showLoading({ title: 'AI 整理中...' })
       setTimeout(() => {
         Taro.hideLoading()
@@ -34,16 +47,40 @@ const VoiceRecordPage: React.FC = () => {
       setIsRecording(true)
       setHasSummary(false)
       setDuration(0)
-      const timer = setInterval(() => {
+      timerRef.current = setInterval(() => {
         setDuration(d => d + 1)
       }, 1000)
-      setTimeout(() => {
-        clearInterval(timer)
-      }, 60000)
     }
   }
 
   const handleSave = () => {
+    if (!customer) return
+
+    const summary = {
+      demand: `客户想做${customer.projects.join('、')}，主要关注效果自然度，希望恢复期尽量短。`,
+      budget: `预算范围${customer.budget || '3-5万'}，可根据方案适当调整。`,
+      concern: customer.concerns.length > 0 ? customer.concerns.join('；') : '恢复期、疼痛度、术后效果是否自然',
+      nextStep: '发送详细案例对比图，邀约到院面诊，建议3天内再次跟进确认意向。'
+    }
+
+    addFollowUpRecord(customer.id, {
+      type: 'voice',
+      content: `语音纪要（${formatTime(duration)}）：需求-${summary.demand} 预算-${summary.budget}`,
+      summary
+    })
+
+    addTodo({
+      type: 'followup',
+      typeText: '跟进回访',
+      title: `跟进${customer.name}语音沟通后事项`,
+      customerId: customer.id,
+      customerName: customer.name,
+      time: '3天内',
+      priority: 'medium',
+      completed: false,
+      description: '发送案例对比图，邀约到院面诊'
+    })
+
     Taro.showToast({ title: '纪要已保存', icon: 'success' })
     setTimeout(() => Taro.navigateBack(), 1000)
   }
@@ -51,6 +88,8 @@ const VoiceRecordPage: React.FC = () => {
   const handleSetNext = () => {
     Taro.navigateTo({ url: `/pages/appointment-set/index?customerId=${customer.id}` })
   }
+
+  if (!customer) return null
 
   return (
     <View className={styles.page}>
@@ -60,7 +99,6 @@ const VoiceRecordPage: React.FC = () => {
           <Text className={styles.customerName}>{customer.name}</Text>
           <Text className={styles.customerMeta}>{customer.projects.join('、')} · {customer.source}</Text>
         </View>
-        <Text className={styles.changeBtn}>更换</Text>
       </View>
 
       <View className={styles.recordSection}>
@@ -100,7 +138,6 @@ const VoiceRecordPage: React.FC = () => {
               <Text className={styles.summaryLabel}>🎯 客户需求</Text>
               <Text className={styles.summaryContent}>
                 客户想做{customer.projects.join('、')}，主要关注效果自然度，希望恢复期尽量短。
-                有过了解但未做过相关项目，对价格在{customer.budget || '合理范围'}内能接受。
               </Text>
             </View>
             <View className={styles.summaryItem}>
@@ -120,18 +157,8 @@ const VoiceRecordPage: React.FC = () => {
             <View className={styles.summaryItem}>
               <Text className={styles.summaryLabel}>📌 下一步计划</Text>
               <Text className={styles.summaryContent}>
-                发送详细案例对比图，邀约到院面诊，安排专家一对一咨询。
-                建议3天内再次跟进确认意向。
+                发送详细案例对比图，邀约到院面诊，安排专家一对一咨询。建议3天内再次跟进确认意向。
               </Text>
-            </View>
-
-            <View className={styles.bottomBar}>
-              <Button className={classnames(styles.btn, styles.outline)} onClick={handleSetNext}>
-                设置下次联系
-              </Button>
-              <Button className={classnames(styles.btn, styles.primary)} onClick={handleSave}>
-                保存纪要
-              </Button>
             </View>
           </View>
         ) : (
@@ -140,6 +167,17 @@ const VoiceRecordPage: React.FC = () => {
           </View>
         )}
       </View>
+
+      {hasSummary && (
+        <View className={styles.bottomBar}>
+          <Button className={classnames(styles.btn, styles.outline)} onClick={handleSetNext}>
+            设置下次联系
+          </Button>
+          <Button className={classnames(styles.btn, styles.primary)} onClick={handleSave}>
+            保存纪要
+          </Button>
+        </View>
+      )}
     </View>
   )
 }

@@ -2,10 +2,10 @@ import React, { useState } from 'react'
 import { View, Text, ScrollView } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import classnames from 'classnames'
+import { useAppStore } from '@/store/AppContext'
 import PageHeader from '@/components/PageHeader'
 import CustomerCard from '@/components/CustomerCard'
-import { mockCustomers } from '@/data/customers'
-import type { Customer, CustomerStatus } from '@/types'
+import type { CustomerStatus } from '@/types'
 import styles from './index.module.scss'
 
 type FilterType = 'all' | CustomerStatus
@@ -20,7 +20,7 @@ const FILTER_TABS: { key: FilterType; label: string }[] = [
 ]
 
 const CustomersPage: React.FC = () => {
-  const [customers] = useState<Customer[]>(mockCustomers)
+  const { customers } = useAppStore()
   const [filter, setFilter] = useState<FilterType>('all')
   const [searchText, setSearchText] = useState('')
 

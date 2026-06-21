@@ -1,30 +1,49 @@
 import React, { useState } from 'react'
-import { View, Text, ScrollView } from '@tarojs/components'
+import { View, Text, ScrollView, Button } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import classnames from 'classnames'
+import { useAppStore } from '@/store/AppContext'
 import PageHeader from '@/components/PageHeader'
 import MaterialCard from '@/components/MaterialCard'
-import { mockCategories, mockMaterials, mockTemplates } from '@/data/materials'
+import { mockCategories, mockTemplates } from '@/data/materials'
 import type { MaterialItem } from '@/types'
 import styles from './index.module.scss'
 
 const MaterialsPage: React.FC = () => {
+  const { materials, customers, toggleMaterialFavorite, addFollowUpRecord } = useAppStore()
   const [activeTab, setActiveTab] = useState<'materials' | 'templates'>('materials')
   const [activeCategory, setActiveCategory] = useState('6')
-  const [materials, setMaterials] = useState<MaterialItem[]>(mockMaterials)
-
-  const toggleFavorite = (id: string) => {
-    setMaterials(prev => prev.map(m =>
-      m.id === id ? { ...m, isFavorite: !m.isFavorite } : m
-    ))
-  }
+  const [showCustomerPicker, setShowCustomerPicker] = useState(false)
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null)
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
 
   const filteredMaterials = activeCategory === '6'
     ? materials
     : materials.filter(m => m.categoryId === activeCategory)
 
-  const handleSendTemplate = (title: string) => {
-    Taro.showToast({ title: `已发送「${title}」`, icon: 'success' })
+  const handleSendTemplate = (templateId: string) => {
+    setSelectedTemplate(templateId)
+    setSelectedCustomerId(null)
+    setShowCustomerPicker(true)
+  }
+
+  const handleConfirmSend = () => {
+    if (!selectedCustomerId || !selectedTemplate) return
+
+    const customer = customers.find(c => c.id === selectedCustomerId)
+    const template = mockTemplates.find(t => t.id === selectedTemplate)
+    if (!customer || !template) return
+
+    addFollowUpRecord(customer.id, {
+      type: 'template',
+      content: `发送关怀模板：${template.title}`,
+      templateTitle: template.title
+    })
+
+    setShowCustomerPicker(false)
+    setSelectedTemplate(null)
+    setSelectedCustomerId(null)
+    Taro.showToast({ title: `已发送给${customer.name}`, icon: 'success' })
   }
 
   return (
@@ -71,7 +90,7 @@ const MaterialsPage: React.FC = () => {
               <MaterialCard
                 key={item.id}
                 item={item}
-                onFavoriteToggle={toggleFavorite}
+                onFavoriteToggle={toggleMaterialFavorite}
               />
             ))}
           </View>
@@ -90,12 +109,41 @@ const MaterialsPage: React.FC = () => {
               <Text className={styles.templateContent}>{tpl.content}</Text>
               <View className={styles.templateFooter}>
                 <Text className={styles.usageCount}>已使用 {tpl.usageCount} 次</Text>
-                <View className={styles.sendBtn} onClick={() => handleSendTemplate(tpl.title)}>
+                <View className={styles.sendBtn} onClick={() => handleSendTemplate(tpl.id)}>
                   一键发送
                 </View>
               </View>
             </View>
           ))}
+        </View>
+      )}
+
+      {showCustomerPicker && (
+        <View className={styles.pickerOverlay}>
+          <View className={styles.pickerCard}>
+            <Text className={styles.pickerTitle}>选择发送客户</Text>
+            <ScrollView className={styles.pickerList} scrollY style={{ maxHeight: '600rpx' }}>
+              {customers.map(c => (
+                <View
+                  key={c.id}
+                  className={classnames(styles.pickerItem, selectedCustomerId === c.id && styles.pickerItemActive)}
+                  onClick={() => setSelectedCustomerId(c.id)}
+                >
+                  <Text className={styles.pickerName}>{c.name}</Text>
+                  <Text className={styles.pickerProject}>{c.projects.join('、')}</Text>
+                  {selectedCustomerId === c.id && <Text className={styles.pickerCheck}>✓</Text>}
+                </View>
+              ))}
+            </ScrollView>
+            <View className={styles.pickerFooter}>
+              <Button className={styles.pickerCancel} onClick={() => setShowCustomerPicker(false)}>
+                取消
+              </Button>
+              <Button className={styles.pickerConfirm} onClick={handleConfirmSend}>
+                确认发送
+              </Button>
+            </View>
+          </View>
         </View>
       )}
     </ScrollView>

@@ -2,20 +2,15 @@ import React, { useState } from 'react'
 import { View, Text, ScrollView } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import classnames from 'classnames'
+import { useAppStore } from '@/store/AppContext'
 import PageHeader from '@/components/PageHeader'
 import QuickAction from '@/components/QuickAction'
 import TodoItemComponent from '@/components/TodoItem'
-import { mockTodos } from '@/data/todos'
-import type { TodoItem } from '@/types'
 import styles from './index.module.scss'
 
 const HomePage: React.FC = () => {
-  const [todos, setTodos] = useState<TodoItem[]>(mockTodos)
+  const { todos, toggleTodo, customers, appointments } = useAppStore()
   const [filter, setFilter] = useState<'all' | 'pending' | 'done'>('all')
-
-  const toggleTodo = (id: string) => {
-    setTodos(prev => prev.map(t => t.id === id ? { ...t, completed: !t.completed } : t))
-  }
 
   const filteredTodos = todos.filter(t => {
     if (filter === 'pending') return !t.completed
@@ -24,11 +19,13 @@ const HomePage: React.FC = () => {
   })
 
   const pendingCount = todos.filter(t => !t.completed).length
-  const todayDeals = 50800
-  const todayVisits = 3
+  const todayDeals = customers
+    .filter(c => c.status === 'dealed' && c.dealAmount)
+    .reduce((sum, c) => sum + (c.dealAmount || 0), 0)
+  const todayVisits = appointments.filter(a => a.date === '2024-06-22').length
 
   const handleScan = () => {
-    Taro.showToast({ title: '扫码添加客户', icon: 'none' })
+    Taro.navigateTo({ url: '/pages/customer-add/index' })
   }
 
   const handleAddCustomer = () => {
@@ -36,11 +33,15 @@ const HomePage: React.FC = () => {
   }
 
   const handleVoice = () => {
-    Taro.navigateTo({ url: '/pages/voice-record/index' })
+    if (customers.length > 0) {
+      Taro.navigateTo({ url: `/pages/voice-record/index?customerId=${customers[0].id}` })
+    }
   }
 
   const handleAppointment = () => {
-    Taro.navigateTo({ url: '/pages/appointment-set/index' })
+    if (customers.length > 0) {
+      Taro.navigateTo({ url: `/pages/appointment-set/index?customerId=${customers[0].id}` })
+    }
   }
 
   return (

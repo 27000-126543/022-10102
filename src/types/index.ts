@@ -2,6 +2,35 @@ export type CustomerStatus = 'new' | 'intention' | 'visited' | 'dealed' | 'lost'
 export type EmotionTag = 'positive' | 'hesitant' | 'resistant' | 'neutral'
 export type TodoType = 'followup' | 'remind' | 'appointment' | 'review'
 
+export const STATUS_MAP: Record<CustomerStatus, string> = {
+  new: '新客',
+  intention: '意向中',
+  visited: '已到院',
+  dealed: '已成交',
+  lost: '流失'
+}
+
+export const EMOTION_MAP: Record<EmotionTag, string> = {
+  positive: '积极',
+  hesitant: '犹豫',
+  resistant: '抗拒',
+  neutral: '一般'
+}
+
+export interface FollowUpRecord {
+  id: string
+  type: 'voice' | 'template' | 'manual'
+  content: string
+  createdAt: string
+  summary?: {
+    demand: string
+    budget: string
+    concern: string
+    nextStep: string
+  }
+  templateTitle?: string
+}
+
 export interface Customer {
   id: string
   name: string
@@ -20,6 +49,7 @@ export interface Customer {
   notes: string
   createdAt: string
   dealAmount?: number
+  followUpRecords: FollowUpRecord[]
 }
 
 export interface TodoItem {

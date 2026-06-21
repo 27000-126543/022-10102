@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
-import { View, Text, Button } from '@tarojs/components'
+import { View, Text, Input, Button } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import classnames from 'classnames'
+import { useAppStore } from '@/store/AppContext'
 import styles from './index.module.scss'
 
 const SOURCES = ['抖音直播', '小红书', '微信视频号', '美团', '大众点评', '朋友介绍', '老客推荐']
@@ -12,7 +13,16 @@ const PROJECTS = [
   '玻尿酸', '瘦脸针', '吸脂', '自体脂肪'
 ]
 
+const AVATAR_POOL = [
+  'https://picsum.photos/id/64/200/200',
+  'https://picsum.photos/id/91/200/200',
+  'https://picsum.photos/id/177/200/200',
+  'https://picsum.photos/id/338/200/200',
+  'https://picsum.photos/id/1027/200/200'
+]
+
 const CustomerAddPage: React.FC = () => {
+  const { addCustomer } = useAppStore()
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [source, setSource] = useState('')
@@ -29,10 +39,30 @@ const CustomerAddPage: React.FC = () => {
   }
 
   const handleSubmit = () => {
-    if (!name || !phone || !source) {
-      Taro.showToast({ title: '请填写完整三项信息', icon: 'none' })
+    if (!name.trim()) {
+      Taro.showToast({ title: '请输入客户姓名', icon: 'none' })
       return
     }
+    if (!phone.trim()) {
+      Taro.showToast({ title: '请输入手机号码', icon: 'none' })
+      return
+    }
+    if (!source) {
+      Taro.showToast({ title: '请选择来源渠道', icon: 'none' })
+      return
+    }
+
+    const avatar = AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)]
+
+    addCustomer({
+      name: name.trim(),
+      phone: phone.trim(),
+      avatar,
+      source,
+      projects,
+      budget: ''
+    })
+
     Taro.showToast({ title: '客户添加成功', icon: 'success' })
     setTimeout(() => Taro.navigateBack(), 1000)
   }
@@ -53,22 +83,25 @@ const CustomerAddPage: React.FC = () => {
             <Text className={styles.formLabel}>
               <Text className={styles.required}>*</Text> 客户姓名
             </Text>
-            <View className={styles.formInput}>
-              <Text style={{ color: name ? '#1F2937' : '#9CA3AF' }}>
-                {name || '请输入客户姓名'}
-              </Text>
-            </View>
+            <Input
+              className={styles.formInput}
+              placeholder="请输入客户姓名"
+              value={name}
+              onInput={e => setName(e.detail.value)}
+            />
           </View>
 
           <View className={styles.formItem}>
             <Text className={styles.formLabel}>
               <Text className={styles.required}>*</Text> 手机号码
             </Text>
-            <View className={styles.formInput}>
-              <Text style={{ color: phone ? '#1F2937' : '#9CA3AF' }}>
-                {phone || '请输入手机号码'}
-              </Text>
-            </View>
+            <Input
+              className={styles.formInput}
+              type="number"
+              placeholder="请输入手机号码"
+              value={phone}
+              onInput={e => setPhone(e.detail.value)}
+            />
           </View>
 
           <View className={styles.formItem}>

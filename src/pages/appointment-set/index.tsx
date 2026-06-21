@@ -2,14 +2,14 @@ import React, { useState } from 'react'
 import { View, Text, Image, Button } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
 import classnames from 'classnames'
-import { mockCustomers } from '@/data/customers'
+import { useAppStore } from '@/store/AppContext'
 import styles from './index.module.scss'
 
 const DATES = [
-  { day: '22', week: '今天' },
-  { day: '23', week: '周日' },
-  { day: '24', week: '周一' },
-  { day: '25', week: '周二' }
+  { day: '22', week: '今天', date: '2024-06-22' },
+  { day: '23', week: '周日', date: '2024-06-23' },
+  { day: '24', week: '周一', date: '2024-06-24' },
+  { day: '25', week: '周二', date: '2024-06-25' }
 ]
 
 const TIMES = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00', '19:00']
@@ -27,7 +27,8 @@ const REMINDERS = [
 const AppointmentSetPage: React.FC = () => {
   const router = useRouter()
   const customerId = router.params.customerId || '1'
-  const customer = mockCustomers.find(c => c.id === customerId) || mockCustomers[0]
+  const { customers, addAppointment } = useAppStore()
+  const customer = customers.find(c => c.id === customerId) || customers[0]
 
   const [selectedDate, setSelectedDate] = useState(0)
   const [selectedTime, setSelectedTime] = useState(1)
@@ -35,9 +36,27 @@ const AppointmentSetPage: React.FC = () => {
   const [selectedReminder, setSelectedReminder] = useState(3)
 
   const handleSubmit = () => {
+    const date = DATES[selectedDate].date
+    const time = TIMES[selectedTime]
+    const type = TYPES[selectedType]
+
+    addAppointment({
+      customerId: customer.id,
+      customerName: customer.name,
+      customerPhone: customer.phone,
+      avatar: customer.avatar,
+      date,
+      time,
+      type,
+      project: customer.projects.join('、') || '待确认',
+      note: `提醒设置：${REMINDERS[selectedReminder].label}`
+    })
+
     Taro.showToast({ title: '预约已创建', icon: 'success' })
     setTimeout(() => Taro.navigateBack(), 1000)
   }
+
+  if (!customer) return null
 
   return (
     <View className={styles.page}>

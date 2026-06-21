@@ -79,8 +79,10 @@
   border-radius: $radius-md;
   font-size: $font-size-md;
   color: $color-text-primary;
-  display: flex;
-  align-items: center;
+  line-height: 80rpx;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
 }
 
 .sourceList {

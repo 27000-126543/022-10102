@@ -1,28 +1,34 @@
 import React from 'react'
 import { View, Text, ScrollView, Image } from '@tarojs/components'
 import Taro from '@tarojs/taro'
+import { useAppStore } from '@/store/AppContext'
 import PageHeader from '@/components/PageHeader'
 import styles from './index.module.scss'
 
 const MENUS = [
   { icon: '🎙️', label: '语音记录', bg: '#A855F7', path: '/pages/voice-record/index' },
   { icon: '📝', label: '成交记录', bg: '#10B981', badge: '' },
-  { icon: '💬', label: '术后关怀', bg: '#F472B6', badge: '3' },
+  { icon: '💬', label: '术后关怀', bg: '#F472B6', badge: '' },
   { icon: '📊', label: '数据报表', bg: '#3B82F6', badge: '' },
   { icon: '⚙️', label: '设置', bg: '#6B7280', badge: '' }
 ]
 
 const MinePage: React.FC = () => {
-  const monthDone = 186800
+  const { customers } = useAppStore()
+
+  const monthDone = customers
+    .filter(c => c.status === 'dealed' && c.dealAmount)
+    .reduce((sum, c) => sum + (c.dealAmount || 0), 0)
   const monthTarget = 300000
-  const percent = Math.round((monthDone / monthTarget) * 100)
-  const weekDone = 50800
-  const weekTarget = 80000
-  const weekPercent = Math.round((weekDone / weekTarget) * 100)
+  const percent = monthTarget > 0 ? Math.round((monthDone / monthTarget) * 100) : 0
+  const dealCount = customers.filter(c => c.status === 'dealed').length
+  const visitCount = customers.filter(c => c.status === 'visited' || c.status === 'dealed').length
 
   const handleMenuClick = (path?: string) => {
     if (path) {
-      Taro.navigateTo({ url: path })
+      if (customers.length > 0) {
+        Taro.navigateTo({ url: `${path}?customerId=${customers[0].id}` })
+      }
     } else {
       Taro.showToast({ title: '功能开发中', icon: 'none' })
     }
@@ -59,33 +65,22 @@ const MinePage: React.FC = () => {
             <Text className={styles.progressTarget}>目标 ¥{monthTarget.toLocaleString()}</Text>
           </View>
           <View className={styles.progressBar}>
-            <View className={styles.progressFill} style={{ width: `${percent}%` }} />
+            <View className={styles.progressFill} style={{ width: `${Math.min(percent, 100)}%` }} />
           </View>
           <View className={styles.progressPercent}>完成度 {percent}%</View>
         </View>
 
-        <View className={styles.weekTarget}>
-          <Text className={styles.weekTitle}>本周目标进度</Text>
-          <View className={styles.progressRow}>
-            <Text className={styles.progressAmount} style={{ fontSize: '36rpx' }}>¥{weekDone.toLocaleString()}</Text>
-            <Text className={styles.progressTarget}>¥{weekTarget.toLocaleString()} · {weekPercent}%</Text>
-          </View>
-          <View className={styles.progressBar}>
-            <View className={styles.progressFill} style={{ width: `${weekPercent}%` }} />
-          </View>
-        </View>
-
         <View className={styles.targetStats}>
           <View className={styles.targetStatItem}>
-            <Text className={styles.targetStatNum}>28</Text>
+            <Text className={styles.targetStatNum}>{dealCount}</Text>
             <View className={styles.targetStatLabel}>成交数</View>
           </View>
           <View className={styles.targetStatItem}>
-            <Text className={styles.targetStatNum}>86</Text>
+            <Text className={styles.targetStatNum}>{visitCount}</Text>
             <View className={styles.targetStatLabel}>到院数</View>
           </View>
           <View className={styles.targetStatItem}>
-            <Text className={styles.targetStatNum}>247</Text>
+            <Text className={styles.targetStatNum}>{customers.length}</Text>
             <View className={styles.targetStatLabel}>总客数</View>
           </View>
         </View>

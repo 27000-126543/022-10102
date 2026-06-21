@@ -94,6 +94,13 @@
   margin: 0 $page-padding $spacing-lg;
 }
 
+.sectionTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
 .sectionTitle {
   font-size: $font-size-lg;
   font-weight: $font-weight-semibold;
@@ -101,11 +108,82 @@
   margin-bottom: $spacing-md;
 }
 
+.sectionTitleRow .sectionTitle {
+  margin-bottom: 0;
+}
+
+.editBtn {
+  font-size: $font-size-sm;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+}
+
 .card {
   background: $color-bg-card;
   border-radius: $radius-lg;
   padding: $spacing-lg;
   box-shadow: $shadow-card;
+}
+
+.formLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-sm;
+}
+
+.dealInputRow {
+  display: flex;
+  gap: $spacing-sm;
+  align-items: center;
+}
+
+.dealInput {
+  flex: 1;
+  height: 72rpx;
+  padding: 0 $spacing-lg;
+  background: $color-bg-hover;
+  border-radius: $radius-md;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  border: none;
+  line-height: 72rpx;
+}
+
+.saveSmallBtn {
+  padding: $spacing-sm $spacing-lg;
+  background: $color-primary;
+  color: $color-text-white;
+  border-radius: $radius-button;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.emotionGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $spacing-md;
+}
+
+.emotionItem {
+  background: $color-bg-card;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  text-align: center;
+  box-shadow: $shadow-card;
+  transition: all $transition-fast;
+  border: 2rpx solid transparent;
+
+  &.active {
+    border-color: $color-primary;
+    background: $color-primary-bg;
+  }
+}
+
+.emotionLabel {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  margin-top: 8rpx;
+  display: block;
 }
 
 .projectList {
@@ -147,6 +225,81 @@
   align-items: center;
   justify-content: center;
   font-size: 20rpx;
+  flex-shrink: 0;
+}
+
+.removeBtn {
+  color: $color-error;
+  font-size: 24rpx;
+  margin-left: auto;
+  padding: 4rpx 8rpx;
+}
+
+.concernPresets {
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-xs;
+}
+
+.presetTag {
+  padding: $spacing-xs $spacing-md;
+  background: $color-primary-bg;
+  color: $color-primary;
+  border-radius: $radius-xs;
+  font-size: $font-size-xs;
+}
+
+.customConcernRow {
+  display: flex;
+  gap: $spacing-sm;
+  width: 100%;
+  margin-top: $spacing-sm;
+  align-items: center;
+}
+
+.customInput {
+  flex: 1;
+  height: 64rpx;
+  padding: 0 $spacing-md;
+  background: $color-bg-hover;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+  border: none;
+  line-height: 64rpx;
+}
+
+.addConcernBtn {
+  padding: $spacing-xs $spacing-md;
+  background: $color-primary;
+  color: $color-text-white;
+  border-radius: $radius-button;
+  font-size: $font-size-sm;
+  white-space: nowrap;
+}
+
+.summaryItem {
+  padding: $spacing-md 0;
+  border-bottom: 1rpx solid $color-divider;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.summaryLabel {
+  font-size: $font-size-sm;
+  color: $color-primary;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $spacing-xs;
+}
+
+.summaryContent {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-loose;
 }
 
 .noteText {
@@ -178,6 +331,36 @@
 .statusItemLabel {
   font-size: $font-size-sm;
   font-weight: $font-weight-medium;
+}
+
+.recordHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-sm;
+}
+
+.recordType {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.recordTime {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.recordContent {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-loose;
+}
+
+.recordTemplate {
+  font-size: $font-size-xs;
+  color: $color-primary;
+  margin-top: $spacing-xs;
 }
 
 .bottomBar {
