@@ -1,0 +1,72 @@
+@use '@/styles/variables.scss' as *;
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 16rpx;
+  border-radius: $radius-sm;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  white-space: nowrap;
+
+  &.new {
+    background: $color-info-bg;
+    color: $color-info;
+  }
+
+  &.intention {
+    background: $color-warning-bg;
+    color: $color-warning;
+  }
+
+  &.visited {
+    background: $color-primary-bg;
+    color: $color-primary;
+  }
+
+  &.dealed {
+    background: $color-success-bg;
+    color: $color-success;
+  }
+
+  &.lost {
+    background: $color-error-bg;
+    color: $color-error;
+  }
+
+  &.emotion-positive {
+    background: $color-success-bg;
+    color: $color-success;
+  }
+
+  &.emotion-hesitant {
+    background: $color-warning-bg;
+    color: $color-warning;
+  }
+
+  &.emotion-resistant {
+    background: $color-error-bg;
+    color: $color-error;
+  }
+
+  &.emotion-neutral {
+    background: $color-bg-tag;
+    color: $color-text-secondary;
+  }
+
+  &.priority-high {
+    background: $color-error-bg;
+    color: $color-error;
+  }
+
+  &.priority-medium {
+    background: $color-warning-bg;
+    color: $color-warning;
+  }
+
+  &.priority-low {
+    background: $color-info-bg;
+    color: $color-info;
+  }
+}
